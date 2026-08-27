@@ -1,21 +1,21 @@
 import Head from "next/head";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import Container from "../components/ui/Container";
 import { ALL_PROJECTS } from "../lib/constants";
 
 /**
- * PROYECTOS - Página de proyectos completos
+ * Cambios respecto a la versión anterior:
+ * - Agrega un botón "Ver caso de estudio →" visible en proyectos con slug
+ * - El botón usa Link de Next.js para navegar a /projects/[slug]
+ * - Proyectos sin slug muestran un estado "Caso en proceso" sin link
  *
- * Layout vertical tipo lista (Opción A - como Yiko)
- * Cada bloque muestra:
- * - Gancho (frase que explica el problema)
- * - Nombre del proyecto
- * - Cliente
- * - Imagen de referencia
- * - Tags (preparado para futuro)
- *
- * Sin enlaces a páginas internas por ahora.
+ * Por qué botón y no article completo como link:
+ * El article tiene un layout complejo (grid, imagen, texto). Envolverlo
+ * entero en un <a> genera problemas de accesibilidad (link con mucho
+ * contenido) y conflictos con el hover de imagen. El botón es semánticamente
+ * más limpio y deja claro el punto de acción.
  */
 
 export default function Proyectos() {
@@ -58,19 +58,15 @@ export default function Proyectos() {
                   ease: [0.21, 0.45, 0.27, 0.9],
                 }}
                 className="group">
-                {/* Contenedor principal */}
                 <div className="grid gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
                   {/* Información del proyecto */}
                   <div className="flex flex-col justify-center space-y-6">
-                    {/* Categoría */}
                     <span className="text-caption font-semibold uppercase tracking-wider text-accent">
                       {project.categoria}
                     </span>
 
-                    {/* Gancho */}
                     <h2 className="text-h3 md:text-h2">{project.gancho}</h2>
 
-                    {/* Nombre del proyecto + Cliente */}
                     <div className="space-y-2">
                       <h3 className="text-h4 font-bold text-foreground">
                         {project.nombreProyecto}
@@ -80,14 +76,12 @@ export default function Proyectos() {
                       </p>
                     </div>
 
-                    {/* Descripción */}
                     {project.descripcion && (
                       <p className="text-body-lg text-muted">
                         {project.descripcion}
                       </p>
                     )}
 
-                    {/* Tags */}
                     {project.tags && project.tags.length > 0 && (
                       <div className="flex flex-wrap gap-2">
                         {project.tags.map((tag) => (
@@ -99,6 +93,22 @@ export default function Proyectos() {
                           </span>
                         ))}
                       </div>
+                    )}
+
+                    {/* CTA — condicional según si existe el caso */}
+                    {project.slug ? (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        className="inline-flex items-center gap-2 text-body font-medium text-accent transition-gap duration-200 hover:gap-3 w-fit group/link">
+                        Ver caso de estudio
+                        <span className="transition-transform duration-200 group-hover/link:translate-x-1">
+                          →
+                        </span>
+                      </Link>
+                    ) : (
+                      <span className="text-body-sm text-muted">
+                        Caso en proceso
+                      </span>
                     )}
                   </div>
 
@@ -114,7 +124,7 @@ export default function Proyectos() {
                   </div>
                 </div>
 
-                {/* Divisor (excepto último) */}
+                {/* Divisor */}
                 {index < ALL_PROJECTS.length - 1 && (
                   <div
                     className="mt-24 h-px md:mt-32"

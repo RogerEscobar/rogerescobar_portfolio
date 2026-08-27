@@ -23,6 +23,7 @@
   --color-primary: #ff2800; /* red-500 - Logo siempre contrasta */
   --color-primary-hover: #b21c00; /* red-600 */
   --color-accent: #06ead6; /* cyan-500 */
+  --color-accent-secondary: #e91e8c; /* pink-500 */
   --color-danger: #ff2800; /* red-500 */
 
   /* Bordes y divisores */
@@ -43,6 +44,7 @@
   --color-primary: #ff2800; /* red-500 */
   --color-primary-hover: #ff5c3d; /* red-300 */
   --color-accent: #06ead6; /* cyan-500 */
+  --color-accent-secondary: #e91e8c; /* pink-500 */
 
   /* Bordes y divisores */
   --color-border: rgba(241, 241, 241, 0.1); /* neutral-100 con opacidad */
@@ -153,6 +155,32 @@ a {
   .grayscale-image:hover {
     filter: grayscale(0%);
   }
+
+  /* ─── Gradient animado para el hero title ─────────────────────────────────
+     Cómo funciona:
+     1. background-image: gradiente 4 paradas (cyan → foreground → magenta → cyan)
+     2. background-size: 200% — fuerza al gradiente a ser 2× el ancho del texto,
+        dejando "gradiente fuera de cuadro" que puede entrar y salir
+     3. animation: gradient-sweep anima background-position 0%→100%→0%
+        creando el barrido continuo de luz sobre los caracteres
+     4. background-clip: text + color: transparent recorta el gradiente
+        para que solo sea visible dentro de las letras
+  ──────────────────────────────────────────────────────────────────────────── */
+  .text-gradient-animated {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-accent) 0%,
+      var(--color-foreground) 45%,
+      var(--color-accent-secondary) 75%,
+      var(--color-accent) 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: gradient-sweep 8s linear infinite;
+  }
 }
 
 /* ============================================
@@ -240,10 +268,53 @@ a {
 }
 
 /* ============================================
-   FONDO ANIMADO DE BLOBS
+   KEYFRAMES
    ============================================ */
 
-/* Animaciones de blobs */
+/* ─── particle-spark ─────────────────────────────────────────────────────────
+   Animación de las partículas en AnimatedBackground.js
+ 
+   El truco de las CSS custom properties (--dx, --dy):
+   - Cada partícula en JS define su propio --dx y --dy como inline style
+   - El keyframe los lee con var(--dx) y var(--dy)
+   - Resultado: UN solo keyframe, infinitas trayectorias únicas
+   - Las CSS vars se resuelven por elemento, no globalmente
+ 
+   translate(-50%, -50%) en ambos frames:
+   - Centra la partícula sobre el punto exacto del cursor
+   - Se repite en 0% y 100% para que no "salte" al inicio de la animación
+ 
+   scale(0) al final → la partícula se encoge antes de desaparecer,
+   más orgánico que un simple fade-out
+────────────────────────────────────────────────────────────────────────────── */
+@keyframes particle-spark {
+  0% {
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ─── gradient-sweep ─────────────────────────────────────────────────────────
+   Mueve el background-position para el efecto de barrido en .text-gradient-animated
+   Combinado con background-size: 200%, el gradiente se desplaza sobre el texto
+────────────────────────────────────────────────────────────────────────────── */
+@keyframes gradient-sweep {
+  0% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+  100% {
+    background-position: 0% center;
+  }
+}
+
+/* ─── Float animations (legacy, mantener por compatibilidad) ─────────────── */
 @keyframes float1 {
   0%,
   100% {

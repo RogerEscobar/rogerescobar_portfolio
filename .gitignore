@@ -138,3 +138,8 @@ dist
 
 # vercel
 .vercel
+
+# Generados en build — no commitear
+/public/sitemap.xml
+/public/sitemap-0.xml
+/public/robots.txt

@@ -1,33 +1,26 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 /**
  * PROJECT CARD - Card de proyecto para BentoGrid
  *
- * Props:
- * - project: objeto con datos del proyecto
- *   {
- *     gancho: string (visible siempre)
- *     nombreProyecto: string (visible en hover)
- *     cliente: string (visible en hover)
- *     año: string (visible en hover)
- *     categoria: string (visible en hover)
- *     imagen: string (ruta de la imagen)
- *   }
+ * Cambio respecto a la versión anterior:
+ * - Si el proyecto tiene `slug`, el card completo es un Link a /projects/[slug]
+ * - Si no tiene `slug` (proyectos placeholder), se renderiza sin link
+ *   para no generar rutas rotas en proyectos que todavía no tienen caso
  *
- * Estados:
- * - Default: Imagen B&W + gancho visible
- * - Hover (desktop): Imagen color + elevación + info overlay + glow cyan en bordes
- *
- * Glow effect: Solo en desktop, sigue el mouse, ilumina bordes con cyan.
+ * Por qué esta decisión: un <Link> sin destino válido es peor UX que
+ * no tener link. Cuando definas el caso de Kioscos, solo agregas el
+ * slug en constants.js y el card ya queda linkeable automáticamente.
  */
 
 export default function ProjectCard({ project }) {
-  const { gancho, nombreProyecto, cliente, año, categoria, imagen } = project;
+  const { gancho, nombreProyecto, cliente, año, categoria, imagen, slug } =
+    project;
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
-  // Detectar posición del mouse para el glow effect (solo desktop)
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     setMousePosition({
@@ -36,7 +29,7 @@ export default function ProjectCard({ project }) {
     });
   };
 
-  return (
+  const card = (
     <motion.article
       className="group relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-700"
       whileHover={{ y: -8 }}
@@ -66,55 +59,52 @@ export default function ProjectCard({ project }) {
           className="object-cover grayscale transition-all duration-300 group-hover:scale-105 group-hover:grayscale-0"
         />
 
-        {/* Overlay gradient (más visible en hover) */}
+        {/* Overlay gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-navy-700/80 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90" />
       </div>
 
-      {/* Contenido - Gancho (siempre visible) */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 transition-all duration-300 group-hover:pb-8">
+      {/* Gancho (siempre visible, se oculta en hover) */}
+      <div className="absolute bottom-0 left-0 right-0 p-6">
         <p className="text-body-lg font-medium text-white transition-opacity duration-300 group-hover:opacity-0">
           {gancho}
         </p>
       </div>
 
-      {/* Overlay de información (visible en hover) */}
+      {/* Overlay de info (visible en hover) */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileHover={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, delay: 0.1 }}
         className="absolute bottom-0 left-0 right-0 translate-y-full p-6 transition-transform duration-300 group-hover:translate-y-0">
         <div className="space-y-2 text-white">
-          {/* Categoría */}
           <span className="text-caption font-medium uppercase tracking-wider text-cyan-300">
             {categoria}
           </span>
-
-          {/* Nombre del proyecto */}
           <h3 className="text-h4 font-bold">{nombreProyecto}</h3>
-
-          {/* Cliente y año */}
           <p className="text-body-sm text-neutral-100">
             {cliente} · {año}
           </p>
-
-          {/* Espacio reservado para tags futuros */}
-          {/* {tags && tags.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-2">
-              {tags.map((tag) => (
-                <span 
-                  key={tag}
-                  className="rounded-full bg-white/20 px-3 py-1 text-caption"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )} */}
+          {/* Indicador visual de que el card es clickeable */}
+          {slug && (
+            <p className="text-caption text-cyan-300/70 pt-1">Ver caso →</p>
+          )}
         </div>
       </motion.div>
 
-      {/* Sombra de elevación (visible en hover) */}
+      {/* Sombra de elevación */}
       <div className="pointer-events-none absolute inset-0 rounded-xl shadow-card-hover opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
     </motion.article>
   );
+
+  // Si tiene slug: card completo es un link
+  // Si no tiene slug: se renderiza sin link (placeholder)
+  if (slug) {
+    return (
+      <Link href={`/projects/${slug}`} className="block">
+        {card}
+      </Link>
+    );
+  }
+
+  return card;
 }

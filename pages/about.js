@@ -3,6 +3,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import Container from "../components/ui/Container";
 import { ABOUT_CONTENT } from "../lib/constants";
+import SEO from "@/components/SEO";
 
 /**
  * ABOUT - Página sobre mí
@@ -19,6 +20,11 @@ import { ABOUT_CONTENT } from "../lib/constants";
 export default function About() {
   return (
     <>
+      <SEO
+        title="About"
+        description="Diseñador senior con 10+ años combinando UX/UI, motion y frontend."
+        path="/about"
+      />
       <Head>
         <title>About - Roger Escobar</title>
         <meta name="description" content={ABOUT_CONTENT.sections.intro.lead} />
